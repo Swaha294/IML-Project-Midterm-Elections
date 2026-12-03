@@ -1,0 +1,91 @@
+race_id,office,state,district,pvi,tossup,dem_candidate,rep_candidate,incumbent_name,incumbent_party,open_seat,race_type
+HOU_VA_01_2026,house,VA,1.0,-2.66,1,Shannon Taylor,Rob Wittman,Rob Wittman,R,0,standard
+HOU_MI_10_2026,house,MI,10.0,-2.64,1,Christina Hines,Mike Bouchard,,R,1,standard
+HOU_MI_04_2026,house,MI,4.0,-2.61,1,Sean McCann,Bill Huizenga,Bill Huizenga,R,0,standard
+HOU_PA_10_2026,house,PA,10.0,-2.51,1,Janelle Stelson,Scott Perry,Scott Perry,R,0,standard
+HOU_WI_01_2026,house,WI,1.0,-1.97,1,Mitchell Berman,Bryan Steil,Bryan Steil,R,0,standard
+HOU_WA_03_2026,house,WA,3.0,-1.82,1,Marie Perez,John Braun,Marie Gluesenkamp Perez,D,0,standard
+HOU_IA_03_2026,house,IA,3.0,-1.72,1,Sarah Trone Garriott,Zach Nunn,Zach Nunn,R,0,standard
+SEN_NC_2026,senate,NC,,-1.4,1,Roy Cooper,Michael Whatley,,R,1,standard
+HOU_PA_07_2026,house,PA,7.0,-1.14,1,Bob Brooks,Ryan Mackenzie,Ryan Mackenzie,R,0,standard
+HOU_AZ_01_2026,house,AZ,1.0,-0.99,1,Amish Shah,Jay Feely,,R,1,standard
+SEN_GA_2026,senate,GA,,-0.8,1,Jon Ossoff,Mike Collins,Jon Ossoff,D,0,standard
+HOU_OH_01_2026,house,OH,1.0,-0.56,1,Greg Landsman,Eric Conroy,Greg Landsman,D,0,standard
+HOU_MI_08_2026,house,MI,8.0,-0.5,1,Kristen Rivet,Thomas Smith,Kristen McDonald Rivet,D,0,standard
+HOU_MI_07_2026,house,MI,7.0,-0.43,1,William Lawrence,Tom Barrett,Tom Barrett,R,0,standard
+HOU_AZ_06_2026,house,AZ,6.0,-0.28,1,JoAnna Mendoza,Juan Ciscomani,Juan Ciscomani,R,0,standard
+HOU_NY_03_2026,house,NY,3.0,-0.21,1,Tom Suozzi,Mike LiPetri,Tom Suozzi,D,0,standard
+HOU_CA_22_2026,house,CA,22.0,-0.2,1,Randy Villegas,David Valadao,David Valadao,R,0,standard
+SEN_MI_2026,senate,MI,,-0.19,1,Abdul El-Sayed,Mike Rogers,,D,1,standard
+HOU_CO_08_2026,house,CO,8.0,-0.12,1,Manny Rutinel,Gabe Evans,Gabe Evans,R,0,standard
+HOU_NJ_07_2026,house,NJ,7.0,0.04,1,Rebecca Bennett,Thomas Kean,Thomas Kean,R,0,standard
+HOU_NM_02_2026,house,NM,2.0,0.05,1,Gabe Vasquez,Greg Cunningham,Gabe Vasquez,D,0,standard
+HOU_VA_02_2026,house,VA,2.0,0.14,1,Elaine Luria,Jennifer Kiggans,Jen Kiggans,R,0,standard
+HOU_NV_03_2026,house,NV,3.0,0.56,1,Susie Lee,Martin O'Donnell,Susie Lee,D,0,standard
+HOU_PA_01_2026,house,PA,1.0,0.7,1,Bob Harvie,Brian Fitzpatrick,Brian Fitzpatrick,R,0,standard
+HOU_CA_13_2026,house,CA,13.0,0.94,1,Adam Gray,Kevin Lincoln,Adam Gray,D,0,standard
+HOU_IN_01_2026,house,IN,1.0,1.21,1,Frank Mrvan,Barb Regnitz,Frank Mrvan,D,0,standard
+HOU_NY_19_2026,house,NY,19.0,1.24,1,Josh Riley,Peter Oberacker,Josh Riley,D,0,standard
+HOU_NY_17_2026,house,NY,17.0,1.48,1,Cait Conley,Michael Lawler,Mike Lawler,R,0,standard
+HOU_NH_01_2026,house,NH,1.0,1.51,1,Stefany Shaheen,Anthony DiLorenzo,,D,1,standard
+HOU_NJ_09_2026,house,NJ,9.0,1.94,1,Nellie Pou,Rosie Pino,Nellie Pou,D,0,standard
+HOU_NV_04_2026,house,NV,4.0,1.94,1,Steven Horsford,Cody Whipple,Steven Horsford,D,0,standard
+HOU_NV_01_2026,house,NV,1.0,1.95,1,Dina Titus,Carrie Buck,Dina Titus,D,0,standard
+HOU_VA_07_2026,house,VA,7.0,1.95,1,Eugene Vindman,Doug Ollivant,Eugene Vindman,D,0,standard
+SEN_NH_2026,senate,NH,,1.99,1,Chris Pappas,John E. Sununu,,D,1,standard
+HOU_KS_03_2026,house,KS,3.0,2.13,1,Sharice Davids,Eric Jenkins,Sharice Davids,D,0,standard
+HOU_NJ_05_2026,house,NJ,5.0,2.14,1,Josh Gottheimer,Sean Kirrane,Josh Gottheimer,D,0,standard
+HOU_NY_04_2026,house,NY,4.0,2.32,1,Laura Gillen,Jeanine Driscoll,Laura Gillen,D,0,standard
+HOU_NY_18_2026,house,NY,18.0,2.41,1,Pat Ryan,Jacqueline Auringer,Pat Ryan,D,0,standard
+HOU_OH_13_2026,house,OH,13.0,2.41,1,Emilia Sykes,Carey Coleman,Emilia Sykes,D,0,standard
+HOU_NH_02_2026,house,NH,2.0,2.48,1,Maggie Goodlander,Lily Williams,Maggie Goodlander,D,0,standard
+HOU_CA_48_2026,house,CA,48.0,2.49,1,Marni von Wilpert,Jim Desmond,,R,1,standard
+SEN_MN_2026,senate,MN,,2.53,1,Peggy Flanagan,Michele Tafoya,,D,1,standard
+HOU_NE_02_2026,house,NE,2.0,2.56,1,Denise Powell,Brinker Harding,,R,1,standard
+HOU_CA_45_2026,house,CA,45.0,2.78,1,Derek Tran,Chuong Vo,Derek Tran,D,0,standard
+HOU_IL_17_2026,house,IL,17.0,2.8,1,Eric Sorensen,Dillan Vancil,Eric Sorensen,D,0,standard
+HOU_PA_17_2026,house,PA,17.0,2.82,1,Chris Deluzio,Tony Guy,Chris Deluzio,D,0,standard
+HOU_OH_07_2026,house,OH,7.0,-4.83,0,Brian Poindexter,Max Miller,Max Miller,R,0,standard
+HOU_CO_05_2026,house,CO,5.0,-4.82,0,Jessica Killin,Jeff Crank,Jeff Crank,R,0,standard
+HOU_CO_03_2026,house,CO,3.0,-4.8,0,Dwayne Romero,Jeff Hurd,Jeff Hurd,R,0,standard
+HOU_OH_09_2026,house,OH,9.0,-4.59,0,Marcy Kaptur,Derek Merrin,Marcy Kaptur,D,0,standard
+HOU_FL_14_2026,house,FL,14.0,-4.56,0,Kathy Castor,Mike Beltran,Kathy Castor,D,0,standard
+HOU_TX_35_2026,house,TX,35.0,-4.53,0,Johnny Garcia,Carlos De La Cruz,,D,1,standard
+HOU_TX_28_2026,house,TX,28.0,-4.48,0,Henry Cuellar,Tano Tijerina,Henry Cuellar,D,0,standard
+HOU_FL_22_2026,house,FL,22.0,-4.44,0,Pia Dandiya,Casey Askar,,D,1,standard
+HOU_IA_02_2026,house,IA,2.0,-4.36,0,Lindsay James,Joe Mitchell,,R,1,standard
+HOU_TX_34_2026,house,TX,34.0,-4.36,0,Vicente Gonzalez,Eric Flores,Vicente Gonzalez,D,0,standard
+HOU_OH_15_2026,house,OH,15.0,-4.31,0,Don Leonard,Mike Carey,Mike Carey,R,0,standard
+HOU_ME_02_2026,house,ME,2.0,-4.25,0,Matthew Dunlap,Paul LePage,,D,1,standard
+HOU_NC_11_2026,house,NC,11.0,-4.06,0,Jamie Ager,Jennifer Balkcom,,R,1,standard
+HOU_NY_01_2026,house,NY,1.0,-4.05,0,Chris Gallant,Nick LaLota,Nick LaLota,R,0,standard
+HOU_MO_02_2026,house,MO,2.0,-4.0,0,Fred Wellman,Ann Wagner,Ann Wagner,R,0,standard
+HOU_FL_25_2026,house,FL,25.0,-3.86,0,Jared Moskowitz,Scott Singer,Jared Moskowitz,D,0,standard
+HOU_IA_01_2026,house,IA,1.0,-3.59,0,Christina Bohannan,Mariannette Miller-Meeks,Mariannette Miller-Meeks,R,0,standard
+HOU_PA_08_2026,house,PA,8.0,-3.58,0,Paige Cognetti,Rob Bresnahan,Rob Bresnahan,R,0,standard
+HOU_WI_03_2026,house,WI,3.0,-3.42,0,Rebecca Cooke,Derrick Van Orden,Derrick Van Orden,R,0,standard
+HOU_OH_10_2026,house,OH,10.0,-3.18,0,Kristina Knickerbocker,Mike Turner,Mike Turner,R,0,standard
+HOU_WA_08_2026,house,WA,8.0,3.1,0,Kim Schrier,Spencer Meline,Kim Schrier,D,0,standard
+HOU_MN_02_2026,house,MN,2.0,3.14,0,Matt Little,Eric Pratt,,D,1,standard
+HOU_NM_03_2026,house,NM,3.0,3.36,0,Teresa Leger Fernandez,Martin Zamora,Teresa Leger Fernandez,D,0,standard
+HOU_IL_14_2026,house,IL,14.0,3.43,0,Lauren Underwood,James Marter,Lauren Underwood,D,0,standard
+HOU_IL_06_2026,house,IL,6.0,3.47,0,Sean Casten,Niki Conforti,Sean Casten,D,0,standard
+HOU_MD_06_2026,house,MD,6.0,3.47,0,April McClain-Delaney,Robin Ficker,April McClain Delaney,D,0,standard
+HOU_CT_05_2026,house,CT,5.0,3.49,0,Jahana Hayes,Chris Shea,Jahana Hayes,D,0,standard
+SEN_VA_2026,senate,VA,,3.49,0,Mark Warner,Bert Mizusawa,Mark Warner,D,0,standard
+SEN_NM_2026,senate,NM,,3.68,0,Ben Ray Luján,Larry Marker,Ben Ray Luján,D,0,standard
+HOU_CA_25_2026,house,CA,25.0,3.72,0,Raul Ruiz,Joe Males,Raul Ruiz,D,0,standard
+HOU_CA_21_2026,house,CA,21.0,3.82,0,Jim Costa,Kyle Kirkland,Jim Costa,D,0,standard
+SEN_ME_2026,senate,ME,,3.82,0,Troy Jackson,Susan Collins,Susan Collins,R,0,standard
+HOU_AZ_04_2026,house,AZ,4.0,3.84,0,Greg Stanton,Zuhdi Jasser,Greg Stanton,D,0,standard
+HOU_MI_03_2026,house,MI,3.0,4.07,0,Hillary Scholten,Terri DeBoer,Hillary Scholten,D,0,standard
+HOU_GA_02_2026,house,GA,2.0,4.17,0,Sanford Bishop,Matt Day,Sanford Bishop,D,0,standard
+SEN_NJ_2026,senate,NJ,,4.27,0,Cory Booker,Justin Murphy,Cory Booker,D,0,standard
+HOU_NY_22_2026,house,NY,22.0,4.33,0,John Mannion,Kailee Buller,John Mannion,D,0,standard
+HOU_RI_02_2026,house,RI,2.0,4.34,0,Seth Magaziner,Vic Mellor,Seth Magaziner,D,0,standard
+HOU_CT_02_2026,house,CT,2.0,4.4,0,Joe Courtney,George Austin,Joe Courtney,D,0,standard
+HOU_OR_05_2026,house,OR,5.0,4.44,0,Janelle Bynum,Patti Adair,Janelle Bynum,D,0,standard
+HOU_IL_08_2026,house,IL,8.0,4.58,0,Melissa Bean,Jennifer Davis,,D,1,standard
+HOU_CA_35_2026,house,CA,35.0,4.77,0,Norma Torres,Mike Cargile,Norma Torres,D,0,standard
+HOU_NJ_06_2026,house,NJ,6.0,4.9,0,Frank Pallone,Hillary Herzig,Frank Pallone,D,0,standard
+HOU_NJ_03_2026,house,NJ,3.0,4.95,0,Herb Conaway,Michael McGuire,Herb Conaway,D,0,standard
