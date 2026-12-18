@@ -15,6 +15,7 @@
 \usepackage{microtype}      % microtypography
 \usepackage{xcolor}         % colors
 \usepackage{graphicx}       % figures
+\usepackage{float}          % [H] keeps each figure next to its explanation
 
 
 \title{Can Graph Neural Networks Improve Congressional Election Predictions?}
@@ -58,7 +59,35 @@
 
 \section{Methods and Approach}
 \label{sec:methods}
-% TODO
+% TODO: other models
+
+\subsection{Gaussian process regression}
+\label{sec:gp}
+
+\textbf{Training.} We model the Democratic share of the two-party vote in race $i$ and election year $t$ as
+\begin{equation}
+  y_{it} = N_t + \mathrm{PVI}_i + m_0 + f(x_i) + \eta_t + \varepsilon_{it}
+\end{equation}
+where $N_t$ is the national Democratic vote and $\mathrm{PVI}_i$ is the race's partisan lean. The first two terms give us an estimated baseline for each race and the Gaussian process models the remaining residual $r_{it} = y_{it} - N_t - \mathrm{PVI}_i$. The residual is the sum of $m_0$ (mean training residual) and $f \sim \mathcal{GP}(0, k)$, a function of six race-specific features: PVI, incumbency ($+1$ Democratic incumbent, $-1$ Republican, $0$ open seat), seniority of candidate (log of terms served), a first-term indicator, the log ratio of Democratic to Republican campaign receipts, and a Senate indicator. For House races we use a variant that adds six district demographic variables. 
+
+We construct a Gaussian kernel which includes a separate bandwidth $\ell_d$ for each feature
+\begin{equation}
+  k(r_i, r_j) = \sigma_f^2 \exp\!\Big(-\tfrac12 \sum_{d=1}^{6} \frac{(r_{id} - r_{jd})^2}{\ell_d^2}\Big) + \sigma_{yr}^2\,[t_i = t_j] + \sigma_{o}^2\,[i = j]
+\end{equation}
+We also add $\eta_t \sim \mathcal{N}(0, \sigma_{yr}^2)$, a shared error by every race in year $t$, and $\varepsilon_{it} \sim \mathcal{N}(0, \sigma_{o}^2)$, independent noise for each race with a separate variance by office (House or Senate). All 10 hyperparameters $\theta = (\sigma_f, \ell_1, \dots, \ell_6, \sigma_{yr}, \sigma_{\text{House}}, \sigma_{\text{Senate}})$ are fitted on the 2{,}957 contested races from 2012--2024 by maximizing the log marginal likelihood. We implemented the GP from scratch in NumPy and checked it against scikit-learn.
+
+\textbf{Prediction.} Let $K$ be the matrix of the first two terms in the covariance between races, and $\Sigma_n$ the diagonal matrix of their noise variances $\sigma_o^2$. Let $K_*$ and $K_{**}$ be the same matrix evaluated between training and 2026 races and between 2026 races. Conditioning on the training residuals gives a Gaussian posterior for $m_0 + f + \eta$ with posterior mean and covariance
+\begin{equation}
+  \mu_* = m_0 + K_*^\top (K + \Sigma_n)^{-1} (r - m_0), \qquad
+  \Sigma_* = K_{**} - K_*^\top (K + \Sigma_n)^{-1} K_*.
+\end{equation}
+The forecast for all 2026 races is then the joint Gaussian
+\begin{equation}
+  y_* \sim \mathcal{N}\big(\hat N_{2026} + \mathrm{PVI}_* + \mu_*,\;\; \Sigma_* + \sigma_N^2 \mathbf{1}\mathbf{1}^\top + \sigma_o^2 I\big),
+\end{equation}
+The national vote $N_{2026}$ is not known before the election, so we estimate it from the generic-ballot polling average minus the average historical polling miss ($\hat N_{2026} = 52.9$) and we add the variance of those past misses ($\sigma_N^2 = 1.4^2$) to the covariance. The variance therefore has three sources: $\Sigma_*$ is the GP's uncertainty after fitting on the training data, $\sigma_N^2$ is the uncertainty in the national vote, and $\sigma_o^2$ is the race noise, fitted on the training data. 
+
+The resulting output gives us a predicted mean for the Democratic share of the vote in each race, a 95\% confidence interval and a win probability $P(y_* > 50)$.
 
 
 \section{Results and Conclusions}
@@ -83,9 +112,137 @@
 
 \appendix
 
-\section{Appendix}
-\label{sec:appendix}
-% TODO
+% Each model gets its own appendix section (\section{...}); add the others below the GP one.
+
+\section{Gaussian process: supporting details}
+\label{app:gp}
+
+\subsection{Data and features}
+\label{app:gp-data}
+
+\begin{table}[h]
+  \label{tab:gp-features}
+  \centering
+  \small
+  \begin{tabular}{lp{10cm}}
+    \toprule
+    Feature & Definition \\
+    \midrule
+    \texttt{pvi} & Partisan lean (positive if Democratic). Lets the GP learn departures from the baseline. \\
+    \texttt{inc} & $+1$ Democratic-side incumbent running, $-1$ Republican-side incumbent, $0$ open seat or two incumbents. \\
+    \texttt{seniority} & $\texttt{inc} \times \log(1 + \text{terms served})$. \\
+    \texttt{freshman} & $\texttt{inc} \times$ first-term indicator. \\
+    \texttt{money} & $\log\big[(\text{D receipts} + \$50\text{k}) / (\text{R receipts} + \$50\text{k})\big]$. \\
+    \texttt{senate} & 1 for Senate races. \\
+    \midrule
+    \multicolumn{2}{l}{\emph{House-only variant adds:} share with a BA or higher, white non-college share, Black share, Hispanic share,} \\
+    \multicolumn{2}{l}{\quad log population density, median household income (CPI-adjusted).} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Exploratory data analysis}
+\label{app:gp-figures}
+
+The left panel shows that once the national vote is subtracted, each race's result follows its PVI with a slope close to 1 (fitted slope 1.05). This is why $N_t + \mathrm{PVI}_i$ is used as a fixed baseline and the GP only models the residual. The middle panel shows that the residual rises with the money ratio and that Democratic and Republican incumbents sit at opposite ends, which motivates the \texttt{money} and \texttt{inc} features. The right panel shows that generic-ballot polls have missed the national vote by up to 3 points, mostly overstating Democrats. This is why $N_{2026}$ is corrected for the average polling miss and given its own variance $\sigma_N^2$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/gp/eda.png}
+  \label{fig:gp-eda}
+\end{figure}
+
+\subsection{Fitted hyperparameters}
+\label{app:gp-hyper}
+
+\begin{table}[h]
+  \label{tab:gp-hyper}
+  \centering
+  \small
+  \begin{tabular}{lr@{\hspace{3em}}lr}
+    \toprule
+    Parameter & Value (pts) & Length-scale & Value \\
+    \midrule
+    Signal SD $\sigma_f$        & 5.28 & $\ell_{\text{pvi}}$       & 1.06 \\
+    Year SD $\sigma_{yr}$       & 1.31 & $\ell_{\text{money}}$     & 1.12 \\
+    Noise SD $\sigma_o$, House & 3.39 & $\ell_{\text{inc}}$       & 1.73 \\
+    Noise SD $\sigma_o$, Senate & 4.87 & $\ell_{\text{seniority}}$ & 7.08 \\
+    Constant mean $m_0$         & 0.59 & $\ell_{\text{freshman}}$  & 403 \\
+                                &      & $\ell_{\text{senate}}$    & 403 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+PVI, money and incumbency have short length-scales and so are the most relevant features. Seniority matters little, and the first-term and Senate indicators are effectively ignored: their length-scales reached the optimizer's upper bound. 
+
+\subsection{Back-test on past elections}
+\label{app:gp-backtest}
+
+We held out 2014, 2016, 2018 and 2022 one at a time, fitted the GP on the other years, and predicted the held-out year with the national vote forecast from that year's polls. The polling-miss correction was estimated without the held-out year. 2012 and 2024 lack the needed polls, and 2020 is excluded because its PVI uses that election's own presidential results. We compare a baseline ($\hat N + \mathrm{PVI} + m_0$), a ``naive'' GP that treats race errors as independent, and the full GP. 
+
+\begin{table}[h]
+  \label{tab:gp-backtest}
+  \centering
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Model & RMSE & MAE & Coverage & Width & Winner acc. & Brier \\
+    \midrule
+    Baseline     & 4.91 & 3.71 & 92.5\% & 19.8 & 93.7\% & 0.050 \\
+    GP (naive)   & 3.72 & 2.84 & 93.6\% & 14.0 & 95.1\% & 0.033 \\
+    GP (full)    & 3.72 & 2.84 & 96.2\% & 16.0 & 95.1\% & 0.033 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Demographics variant (House only)}
+\label{app:gp-demog}
+
+Senate races have no district demographics, so the variant with demographics is fitted on House races only. In the same back-test it lowered House RMSE from 3.58 to 3.37 and MAE from 2.80 to 2.64, with similar coverage (95.6\% against 96.2\%) and narrower intervals (14.3 against 15.5 points). We therefore use it for the 2026 House forecast.
+
+\subsection{Evaluation against the 2026 results}
+\label{app:gp-2026}
+
+We scored the forecast against the actual 2026 two-party shares of the 450 scored races with a final result. The forecast predicted a Democratic House majority with probability 0.90 and a median of 236 seats (90\% interval 213--264). Democrats won 260 of the races decided so far. For the Senate it gave a median of 52 seats and a probability of control of 0.72. Democrats won 56.
+
+\begin{table}[h]
+  \label{tab:gp-2026}
+  \centering
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Model & RMSE & MAE & Coverage & Width & Winner acc. & Brier \\
+    \midrule
+    Baseline                          & 4.71 & 3.81 & 98.0\% & 19.8 & 90.2\% & 0.064 \\
+    GP (naive)                        & 4.66 & 3.71 & 83.1\% & 12.8 & 92.7\% & 0.057 \\
+    GP (full)                         & 4.66 & 3.71 & 90.0\% & 14.8 & 92.7\% & 0.056 \\
+    GP (full), national swing known$^\dagger$ & 3.60 & 2.78 & 94.9\% & 13.6 & 94.0\% & 0.043 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  {\footnotesize $^\dagger$every prediction is shifted by the mean error and the national variance is removed.}
+\end{table}
+
+Most of the 2026 error comes from the national environment. The mean error was $+2.95$ points, and Democrats beat the forecast in 80\% of races. This implies a national vote of 55.9\%, close to the 56.0\% Democratic share of votes cast in contested House races. The polling-miss correction moved the forecast in the wrong direction in 2026. When the national swing is known in hindsight, coverage returns to 94.9\%, so the race-level part of the model is well calibrated. 
+
+
+\textbf{2026 forecast.} Races are sorted by their forecast vote share, and the colour shows the actual winner. Nearly all races whose interval lies wholly on one side of 50\% went to that side. The misses cluster where the interval crosses 50\%. The Senate intervals are wider than the House ones because the fitted Senate noise is larger ($\sigma_o = 4.87$ against 3.39 points), which is why the noise variance is estimated separately for each office.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/gp/forecast_2026.png}
+  \label{fig:gp-forecast}
+\end{figure}
+
+
+Below, the left panel shows that most races lie above the diagonal: Democrats did about 3 points better than forecast almost everywhere, which is a national error rather than a race-level one. The middle panel shows that 2026 coverage falls below the diagonal, but recovers to the back-test level once the national swing is known. So the race-level features are well calibrated, and the miss comes from the national estimate. The right panel shows the error distribution shifted by $+2.95$ points. The largest misses were in heavily Hispanic districts, which suggests the demographic features (Hispanic share in particular) should get more weight, or a time-varying effect, in a future version.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/gp/eval_2026.png}
+  \label{fig:gp-eval}
+\end{figure}
 
 
 \end{document}
