@@ -107,8 +107,8 @@ df_results["dem_to_rep_spend"] = np.log(df_results["dem_to_rep_spend"].clip(lowe
 
 # filter data for just house races
 train_vars = [
-    "prev_dem_share", 
-    # "pvi_hist", 
+    # "prev_dem_share", 
+    "pvi_hist", 
     "pct_white_noncollege",
     "dem_to_rep_receipts", "log_foreign_born",
     "is_incumbent", 
