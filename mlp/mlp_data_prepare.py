@@ -1,10 +1,11 @@
 import pandas as pd
 import numpy as np
-import os
-import matplotlib.pyplot as plt
-import seaborn as sns
 import warnings
+import sys
 warnings.filterwarnings("ignore")
+
+sys.path.append("../")
+from mlp_functions import *
 
 VAL_SPLIT = 2024
 
@@ -22,7 +23,7 @@ df_results = (
     [df_inp["year"] >= 2012]
     # filter to retain only rows where both dem and rep cands available
     [df_inp["dem_candidate"].notnull() & df_inp["rep_candidate"].notnull()]
-    [(df_inp["dem_votes"] != 0) | (df_inp["rep_votes"] != 0)]
+    [(df_inp["dem_votes"].fillna(0) > 0) | (df_inp["rep_votes"].fillna(0) > 0)]
     # filter data to only house elections
     [df_inp["office"] == "house"]
     # # filter to only retain elections that were contested by both parties
@@ -43,6 +44,12 @@ comp26 = (
     pd.read_csv(data_path + "competitive_races_2026.csv")
     .query("office == 'house'")
 )
+# national Dem two-party House share by year (proportion), from elections_pooled
+nat = elec[["year", "in_party", "in_party_house_share"]].copy()
+nat["nat_dem"] = np.where(nat["in_party"] == "D",
+                          nat["in_party_house_share"],
+                          100 - nat["in_party_house_share"]) / 100
+nat = nat.set_index("year")["nat_dem"]
 
 #############
 # MODIFY DATA
@@ -67,10 +74,8 @@ df_results = (
     )
     .reset_index(drop = True)
 )
-# if race was uncontested by dems, set dem_votes = 0. 
-df_results["dem_votes"] = df_results["dem_votes"].fillna(0)
 # compute new dem_share based on total votes
-df_results["dem_share_total"] = df_results["dem_votes"] / df_results["total_votes"]
+df_results["dem_share_total"] = df_results["dem_votes"] / (df_results["dem_votes"] + df_results["rep_votes"])
 # average of all previous dem_share_total values within each office/state/district
 df_results["prev_dem_share"] = (
     df_results
@@ -102,6 +107,9 @@ df_results["dem_to_rep_receipts"] = np.log((df_results["dem_receipts"].fillna(0)
 df_results["dem_to_rep_spend"] = (df_results["dem_disbursements"].fillna(0) + 1) / (df_results["rep_disbursements"].fillna(0) + 1)
 df_results["dem_to_rep_spend"] = np.log(df_results["dem_to_rep_spend"].clip(lower=1e-10))
 
+# prepare for training split
+df_train = prep(df_results)
+
 
 ###############
 # TRAINING DATA
@@ -125,11 +133,12 @@ response_var = "dem_share_total"
 df_train = (
     df_results
     [df_results["year"] < VAL_SPLIT]
-    # drop 2012 from training data because there is no previous information
-    [df_results["year"] > 2012]
     # .dropna(subset = [response_var] + dem_vars)
     .copy().reset_index(drop = True)
 )
+# drop 2012 from training data if prev_dem_share is a variable
+if "prev_dem_share" in train_vars:
+    df_train = df_train[[df_train["year"] > 2012]].reset_index(drop = True)
 df_val = (
     df_results
     [df_results["year"] >= VAL_SPLIT]
