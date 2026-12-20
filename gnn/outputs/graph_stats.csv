@@ -1,0 +1,6 @@
+graph,edges,mean_degree,isolated,pct_cross_state
+glasso,2287,9.43,117,85.6
+parlasso_AND,2021,8.33,2,79.4
+parlasso_OR,11746,48.44,0,90.1
+same_state,4410,18.19,0,0.0
+knn10,3533,14.57,0,79.3

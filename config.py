@@ -1,2 +1,2 @@
 # years for train, val, test split
-VAL_SPLIT = 2022
+VAL_SPLIT = 2024
