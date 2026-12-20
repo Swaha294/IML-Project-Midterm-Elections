@@ -61,6 +61,41 @@
 \label{sec:methods}
 % TODO: other models
 
+\subsection{Multiple Layer Perceptron Regression}
+\label{sec:mlp}
+\textbf{Training.} We model the Democratic share of the two-party vote in House race $i$ and election year $t$ as 
+\begin{equation}
+  y_{it} = \sigma \Bigl(W_2 \tanh (W_1 X_{it} + b_1) + b_2 \Bigr)\\
+\end{equation}
+Where each $X_{it}$ represents information about the $i^{th}$ congressional district in year $t$, including $\textrm{PVI}_{it}$, incumbency status (+1 for a Democratic incumbent, -1 for a Republican incumbent, and 0 for an open seat), and the log ratio of Democratic to Republican FEC receipts. Since we focus on House races, we also include demographic characteristics of each congressional district. 
+
+Given the relatively small size of our training dataset (fewer than 2,000 observations), we use a relatively small batch size of 8 and experiment with different learning rates, selecting the configuration that minimizes mean absolute error (MAE) on the validation set. To constrain predictions to the interval (0, 1), we apply a sigmoid activation function after the final linear layer. Finally, we train the model using multiple random seeds to assess the robustness of its performance to different initializations. We implement the MLP in Python using PyTorch. Results were also compared to an XGBoost regression model trained using the same data.
+
+\textbf{Prediction.}
+After selecting the learning rate that minimizes validation MAE, we train five instances of the MLP using different random seeds, keeping the remaining hyperparameters fixed. For each 2026 House race, we obtain an ensemble prediction by averaging the Democratic vote-share predictions across the five models. This yields an MAE of 5.3\% on the 2026 midterm House election results. To quantify prediction uncertainty, we calibrate prediction intervals using the absolute residuals on the 2024 validation set. 
+
+The resulting output gives us a predicted mean for the Democratic share of the vote in each race and 95\% confidence interval. 
+
+\subsection{Graph Neural Network Regression}
+\label{sec:gnn}
+Graph neural network
+
+We tested whether sharing information between politically similar races improves on a model that treats each race separately. Each of the 485 races is a node: 435 House districts and 50 state nodes for the Senate races. To estimate the graph we treated the races as variables. Each sample is one standardized demographic attribute or PVI in one year from 2018 to 2026, giving 60 samples for 485 nodes. No vote outcomes were used. We estimated edges with the parallel LASSO (AND and OR rules, $\lambda$ chosen by cross-validation) and the graphical LASSO. Because $p \gg n$ made cross-validation and EBIC unusable for the graphical LASSO, we chose its penalty to match the AND graph's density of about 9 neighbours per node, so the comparison isolates \textit{which} edges each method selects. Over 80\% of LASSO edges join races in different states, and community detection recovers familiar coalitions, such as Hispanic Sun Belt districts, college-educated suburbs and the white non-college heartland.
+
+The GNN has two GraphSAGE-style layers that combine a node's own features with the mean of its neighbours'. Our comparison model is the same network with the neighbour term removed, so any difference comes from the graph. Each model was trained with 10 seeds, and models were compared with a paired bootstrap over races.
+
+In the initial backtest (train 2012--2020, test 2024), the GNN with the OR graph cut RMSE from 5.73 to 5.02 points ($p < 0.001$). The graphical LASSO also beats the AND graph at equal density. In the 2026 forecast, however, every GNN did worse than the MLP (RMSE 4.44). All models under-predicted Democrats by about 3 points, a national swing that no graph can correct.
+
+Four robustness checks showed that the 2024 gain is not reliable:
+
+1. Testing on every cycle from 2018 to 2026, no estimated graph significantly beat the MLP when 2018--2024 were pooled, and the AND and same-state graphs were significantly worse.
+2. In 2024, random graphs with the same number of edges or the same degrees beat the estimated graphs in all 12 comparisons, so the gain came from neighbour averaging rather than from the estimated structure.
+3. 2024 error fell as graphs became denser, whichever method built them.
+4. A Chebyshev Laplacian filter showed the same 2024-only gain. A GCN, which mixes a node's own features into the neighbour average, did far worse than the MLP because it over-smooths.
+
+We conclude that a GNN with these graphs does not reliably outperform an MLP. The graph is estimated from the same variables the model already receives as node features, so neighbours add little new information, and message passing acts mainly as a regulariser whose effect varies by year. A graph built from information outside the node features, such as district adjacency or the co-movement of past vote swings, would be a more promising test.
+
+
 \subsection{Gaussian process regression}
 \label{sec:gp}
 

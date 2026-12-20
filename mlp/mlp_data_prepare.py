@@ -84,9 +84,11 @@ df_results["dem_won"] = (
 # get indicator of whether candidate is incumbent cand
 incumb_conditions = [
     (df_results["dem_candidate"]) == (df_results["incumbent_name"].fillna("")),
-    True
+    (df_results["rep_candidate"]) == (df_results["incumbent_name"].fillna("")),
+    df_results["incumbent_name"].isna()
 ]
-incumb_options = [1, 0]
+incumb_options = [1, -1, 0]
+df_results.loc[:, "is_incumbent"] = np.select(incumb_conditions, incumb_options)
 df_results.loc[:, "is_incumbent"] = np.select(incumb_conditions, incumb_options)
 # get log form of income
 df_results["log_median_hh_income"] = np.log(df_results["median_hh_income_cpi_adj"])
