@@ -40,32 +40,32 @@ The GNN has two GraphSAGE-style layers that combine a node's own features with t
 
 **Training.** We model the Democratic share of the two-party vote in race $i$ and election year $t$ as
 
-$$
+```math
 y_{it} = N_t + \mathrm{PVI}_i + m_0 + f(x_i) + \eta_t + \varepsilon_{it}
-$$
+```
 
 where $N_t$ is the national Democratic vote and $\mathrm{PVI}_i$ is the race's partisan lean. The first two terms give us an estimated baseline for each race and the Gaussian process models the remaining residual $r_{it} = y_{it} - N_t - \mathrm{PVI}_i$. The residual is the sum of $m_0$ (mean training residual) and $f \sim \mathcal{GP}(0, k)$, a function of six race-specific features: PVI, incumbency ($+1$ Democratic incumbent, $-1$ Republican, $0$ open seat), seniority of candidate (log of terms served), a first-term indicator, the log ratio of Democratic to Republican campaign receipts, and a Senate indicator. For House races we use a variant that adds six district demographic variables.
 
 We construct a Gaussian kernel which includes a separate bandwidth $\ell_d$ for each feature
 
-$$
+```math
 k(r_i, r_j) = \sigma_f^2 \exp\!\Big(-\tfrac12 \sum_{d=1}^{6} \frac{(r_{id} - r_{jd})^2}{\ell_d^2}\Big) + \sigma_{yr}^2\,[t_i = t_j] + \sigma_{o}^2\,[i = j]
-$$
+```
 
 We also add $\eta_t \sim \mathcal{N}(0, \sigma_{yr}^2)$, a shared error by every race in year $t$, and $\varepsilon_{it} \sim \mathcal{N}(0, \sigma_{o}^2)$, independent noise for each race with a separate variance by office (House or Senate). All 10 hyperparameters $\theta = (\sigma_f, \ell_1, \dots, \ell_6, \sigma_{yr}, \sigma_{\text{House}}, \sigma_{\text{Senate}})$ are fitted on the 2,957 contested races from 2012–2024 by maximizing the log marginal likelihood. We implemented the GP from scratch in NumPy and checked it against scikit-learn.
 
 **Prediction.** Let $K$ be the matrix of the first two terms in the covariance between races, and $\Sigma_n$ the diagonal matrix of their noise variances $\sigma_o^2$. Let $K_*$ and $K_{**}$ be the same matrix evaluated between training and 2026 races and between 2026 races. Conditioning on the training residuals gives a Gaussian posterior for $m_0 + f + \eta$ with posterior mean and covariance
 
-$$
+```math
 \mu_* = m_0 + K_*^\top (K + \Sigma_n)^{-1} (r - m_0), \qquad
 \Sigma_* = K_{**} - K_*^\top (K + \Sigma_n)^{-1} K_*.
-$$
+```
 
 The forecast for all 2026 races is then the joint Gaussian
 
-$$
+```math
 y_* \sim \mathcal{N}\big(\hat N_{2026} + \mathrm{PVI}_* + \mu_*,\;\; \Sigma_* + \sigma_N^2 \mathbf{1}\mathbf{1}^\top + \sigma_o^2 I\big),
-$$
+```
 
 The national vote $N_{2026}$ is not known before the election, so we estimate it from the generic-ballot polling average minus the average historical polling miss ($\hat N_{2026} = 52.9$) and we add the variance of those past misses ($\sigma_N^2 = 1.4^2$) to the covariance. The variance therefore has three sources: $\Sigma_*$ is the GP's uncertainty after fitting on the training data, $\sigma_N^2$ is the uncertainty in the national vote, and $\sigma_o^2$ is the race noise, fitted on the training data.
 
