@@ -1,13 +1,7 @@
 # IML-Project-Midterm-Elections
----
-author:
-  - name: [Swaha Bhattacharya](@Swaha294)
-    affiliation: Yale University
-  - name: [Neha Maniar](@nehamaniar-source)
-    affiliation: Yale University
-  - name: [Felicia Roman](@felicia9820)
-    affiliation: Yale University
----
+  - [Swaha Bhattacharya](@Swaha294)
+  - [Neha Maniar](@nehamaniar-source)
+  - [Felicia Roman](@felicia9820)
 
 ## Problem Statement
 The goal of this project is to investigate whether a graph-based model can improve election prediction by capturing political similarities across congressional districts and states. For each of the 470 House and Senate races on the ballot November 3, 2026, the model will predict the winning candidate and the Democratic share of the two-party vote (with independent candidates included in the Democratic share). We are also aiming to quantify the uncertainty around these predictions and examine whether the learned graph representation shows meaningful insights into geographic and demographic political patterns.
