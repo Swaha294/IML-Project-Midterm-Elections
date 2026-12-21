@@ -130,10 +130,11 @@
   \newgeometry{
     textheight=9in,
     textwidth=5.5in,
-    top=1in,
+    top=0.5in,
     headheight=12pt,
-    headsep=25pt,
-    footskip=30pt
+    headsep=15pt,
+    footskip=30pt,
+    left=0.75in, right=0.75in,
   }
   \@ifpackageloaded{fullpage}
     {\PackageWarning{neurips_2026}{fullpage package not allowed! Overwriting formatting.}}
@@ -328,10 +329,10 @@
   \vbox{%
     \hsize\textwidth
     \linewidth\hsize
-    \vskip 0.1in
+    \vskip 0.05in
     \@toptitlebar
     \centering
-    {\LARGE\bf \@title\par}
+    {\Large\bf \@title\par}
     \@bottomtitlebar
     \if@anonymous
       \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}
@@ -351,7 +352,7 @@
       }
       \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\@author\end{tabular}%
     \fi
-    \vskip 0.3in \@minus 0.1in
+    \vskip 0.15in \@minus 0.05in
   }
 }
 

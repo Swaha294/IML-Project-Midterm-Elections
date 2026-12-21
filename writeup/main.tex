@@ -42,59 +42,45 @@
 \maketitle
 
 
-\begin{abstract}
-  % TODO
-\end{abstract}
-
-
 \section{Problem Statement}
 \label{sec:problem}
-% TODO
+The goal of this project is to investigate whether a graph-based model can improve election prediction by capturing political similarities across congressional districts and states. For each of the 470 House and Senate races on the ballot November 3, 2026, the model will predict the winning candidate and the Democratic share of the two-party vote (with independent candidates included in the Democratic share). We are also aiming to quantify the uncertainty around these predictions and examine whether the learned graph representation shows meaningful insights into geographic and demographic political patterns.
 
 
 \section{Data}
 \label{sec:data}
-% TODO
+The data contains multiple election and polling statistics across races, candidates, and congressional districts, both for the current midterm elections and for historical races. Data includes information on FEC money, election results, district PVI, and demographics. Specific details on the data are listed in the appendix
 
 
 \section{Methods and Approach}
 \label{sec:methods}
 % TODO: other models
 
-\subsection{Multiple Layer Perceptron Regression}
+\subsection{Multi-layer Perceptron Regression}
 \label{sec:mlp}
 \textbf{Training.} We model the Democratic share of the two-party vote in House race $i$ and election year $t$ as 
 \begin{equation}
   y_{it} = \sigma \Bigl(W_2 \tanh (W_1 X_{it} + b_1) + b_2 \Bigr)\\
 \end{equation}
-Where each $X_{it}$ represents information about the $i^{th}$ congressional district in year $t$, including $\textrm{PVI}_{it}$, incumbency status (+1 for a Democratic incumbent, -1 for a Republican incumbent, and 0 for an open seat), and the log ratio of Democratic to Republican FEC receipts. Since we focus on House races, we also include demographic characteristics of each congressional district. 
+Where each $X_{it}$ represents information about the $i^{th}$ congressional district in year $t$, including $\textrm{PVI}_{it}$, incumbency status (+1 for a Democratic incumbent, -1 for a Republican incumbent, and 0 for an open seat), and the log ratio of Democratic to Republican FEC receipts. We also include demographic characteristics of each congressional district when modeling House results. 
 
 Given the relatively small size of our training dataset (fewer than 2,000 observations), we use a relatively small batch size of 8 and experiment with different learning rates, selecting the configuration that minimizes mean absolute error (MAE) on the validation set. To constrain predictions to the interval (0, 1), we apply a sigmoid activation function after the final linear layer. Finally, we train the model using multiple random seeds to assess the robustness of its performance to different initializations. We implement the MLP in Python using PyTorch. Results were also compared to an XGBoost regression model trained using the same data.
+
+Note that two methods were tested for validation: using a single year (2024 results) vs using each of 2014, 2018, and 2022 as validation sets while training on the remaining years. Having derived similar hyperparameters and MAE ($\approx 5\%$) on the 2026 results, we chose a single year (2024) as the validation data to follow a temporal split design. 
 
 \textbf{Prediction.}
 After selecting the learning rate that minimizes validation MAE, we train five instances of the MLP using different random seeds, keeping the remaining hyperparameters fixed. For each 2026 House race, we obtain an ensemble prediction by averaging the Democratic vote-share predictions across the five models. This yields an MAE of 5.3\% on the 2026 midterm House election results. To quantify prediction uncertainty, we calibrate prediction intervals using the absolute residuals on the 2024 validation set. 
 
-The resulting output gives us a predicted mean for the Democratic share of the vote in each race and 95\% confidence interval. 
+The resulting output gives us a predicted mean for the Democratic share of the vote in each race and a 95\% confidence interval. 
 
 \subsection{Graph Neural Network Regression}
 \label{sec:gnn}
-Graph neural network
-
+\textbf{Training.}
 We tested whether sharing information between politically similar races improves on a model that treats each race separately. Each of the 485 races is a node: 435 House districts and 50 state nodes for the Senate races. To estimate the graph we treated the races as variables. Each sample is one standardized demographic attribute or PVI in one year from 2018 to 2026, giving 60 samples for 485 nodes. No vote outcomes were used. We estimated edges with the parallel LASSO (AND and OR rules, $\lambda$ chosen by cross-validation) and the graphical LASSO. Because $p \gg n$ made cross-validation and EBIC unusable for the graphical LASSO, we chose its penalty to match the AND graph's density of about 9 neighbours per node, so the comparison isolates \textit{which} edges each method selects. Over 80\% of LASSO edges join races in different states, and community detection recovers familiar coalitions, such as Hispanic Sun Belt districts, college-educated suburbs and the white non-college heartland.
 
 The GNN has two GraphSAGE-style layers that combine a node's own features with the mean of its neighbours'. Our comparison model is the same network with the neighbour term removed, so any difference comes from the graph. Each model was trained with 10 seeds, and models were compared with a paired bootstrap over races.
 
-In the initial backtest (train 2012--2020, test 2024), the GNN with the OR graph cut RMSE from 5.73 to 5.02 points ($p < 0.001$). The graphical LASSO also beats the AND graph at equal density. In the 2026 forecast, however, every GNN did worse than the MLP (RMSE 4.44). All models under-predicted Democrats by about 3 points, a national swing that no graph can correct.
-
-Four robustness checks showed that the 2024 gain is not reliable:
-
-1. Testing on every cycle from 2018 to 2026, no estimated graph significantly beat the MLP when 2018--2024 were pooled, and the AND and same-state graphs were significantly worse.
-2. In 2024, random graphs with the same number of edges or the same degrees beat the estimated graphs in all 12 comparisons, so the gain came from neighbour averaging rather than from the estimated structure.
-3. 2024 error fell as graphs became denser, whichever method built them.
-4. A Chebyshev Laplacian filter showed the same 2024-only gain. A GCN, which mixes a node's own features into the neighbour average, did far worse than the MLP because it over-smooths.
-
-We conclude that a GNN with these graphs does not reliably outperform an MLP. The graph is estimated from the same variables the model already receives as node features, so neighbours add little new information, and message passing acts mainly as a regulariser whose effect varies by year. A graph built from information outside the node features, such as district adjacency or the co-movement of past vote swings, would be a more promising test.
-
+\textbf{Prediction.} In the initial backtest (train 2012--2020, test 2024), the GNN with the OR graph cut RMSE from 5.73 to 5.02 points ($p < 0.001$). The graphical LASSO also beats the AND graph at equal density. 
 
 \subsection{Gaussian process regression}
 \label{sec:gp}
@@ -127,15 +113,55 @@ The resulting output gives us a predicted mean for the Democratic share of the v
 
 \section{Results and Conclusions}
 \label{sec:results}
-% TODO
+\subsection{Multi-layer Perceptron}
+The XGBoost and the MLP predict the 2026 Democratic two-party vote share with similar accuracy: test MAE is about 4.4–5.8 points across every configuration tried. The MLP is slightly ahead, but only by about 0.4 points when it is chosen the same way XGBoost was (by validation error), and by about 1.3 points only after an extra learning-rate sweep and a 5-seed ensemble. That is a small gain for a considerably more involved pipeline, even when trained on the same set of predictors. 
+
+It appears that a tree-based model suffices for tabular data such as this since neural network's main strengths, learning representations from raw images, text or sequences, have nothing to work on when the features are already meaningful columns, and with a few thousand rows it has little data to exploit that flexibility. 
+
+\subsection{Graph Neural Network}
+In the 2026 forecast, every GNN did worse than the MLP. All models under-predicted Democrats by about 3 points, a national swing that no graph can correct.
+
+Four robustness checks showed that the 2024 gain is not reliable:
+
+1. Testing on every cycle from 2018 to 2026, no estimated graph significantly beat the MLP when 2018--2024 were pooled, and the AND and same-state graphs were significantly worse.
+2. In 2024, random graphs with the same number of edges or the same degrees beat the estimated graphs in all 12 comparisons, so the gain came from neighbour averaging rather than from the estimated structure.
+3. 2024 error fell as graphs became denser, whichever method built them.
+4. A Chebyshev Laplacian filter showed the same 2024-only gain. A GCN, which mixes a node's own features into the neighbour average, did far worse than the MLP because it over-smooths.
+
+We conclude that a GNN with these graphs does not reliably outperform an MLP. The graph is estimated from the same variables the model already receives as node features, so neighbours add little new information, and message passing acts mainly as a regulariser whose effect varies by year. A graph built from information outside the node features, such as district adjacency or the co-movement of past vote swings, would be a more promising test.
+
+\subsection{Gaussian Process}
+In 2026, across 450 scored races, the Gaussian Process lowered the RMSE from 4.71 in the baseline (national vote + partisan lean) to 4.66 and the MAE from 3.82 to 3.71. It also reduced the width of the confidence intervals (25\% narrower than the baseline) but lowered coverage as well, from 98\% to 90\%. In total, the GP called 92.7\% of winners correctly, against 90.2\% for the baseline. Most of the 2026 error was due to the national vote, which is estimated from polling averages. Unlike prior years where polls leaned more Demoratic than the actual results, in 2026 Democrats beat the polls so the polling-miss correction moves $\hat N_{2026}$ in the wrong direction. If the national swing had been known, the GP's RMSE would have been 3.60 and its coverage 94.9\%, close to the back-test. In fact, when testing on 2014, 2016, 2018 and 2022, the GP lowers the RMSE of the baseline from 4.91 to 3.72 points and raises the coverage of its 95\% intervals from 92.5\% to 96.2\%, with intervals about 4 points narrower.
+
+\subsection{Conclusion}
+
+Given the inherently structured format of the data, which makes manual feature engineering possible, we notice similar performances across different methods, in terms of RMSE and MAE on 2026 midterm predictions. A simple baseline that adds each race's partisan lean to the national vote already predicts races well and its 2026 MAE of 3.81 points is lower than that of the MLP and of every GNN, which did worse than the MLP. The more flexible models, despite the added complexity and features, are not able to recover what the baseline gets from the national environment and PVI. The Gaussian process, which models only the residual after this baseline, reduced error and improved interval coverage on past elections, but in 2026 its improvement over the baseline was small. That is due to a limitation shared by all models in 2026. Democrats outperfromed the polls by about 3 points on average and in 80\% of races, which no-race level model is able to correct. 
+
+\begin{table}[h!]
+    \centering
+    \small
+    % \caption{Results from Different Methods}
+    \label{tab:res}
+    % \begin{tabular}{c|c|c|c|c}
+    \begin{tabular}{lrrrrrr}
+    \toprule
+    Method & Test RMSE & Test MAE & Coverage & Width \\
+    \midrule
+        XGBoost & 6.7\% & 5.7\% & 64\% & 13.3 \\
+        MLP & 4.3\% & 4.4\% & 86\% & 15.8\\
+        GNN & 5.02\% & 4.1\% & NA & NA \\
+        GP & 4.66\% & 3.71\% & 90.0\% & 14.8 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 
 \section{Statement on AI use}
 \label{sec:ai-use}
-% TODO
+Claude was used to assist with creating visualizations, compiling additional analysis for the appendix, and formatting the manuscript in LaTeX.
 
 
-\section*{References}
+\section*{Appendix}
 % TODO
 {
 \small
@@ -149,12 +175,20 @@ The resulting output gives us a predicted mean for the Democratic share of the v
 
 % Each model gets its own appendix section (\section{...}); add the others below the GP one.
 
-\section{Gaussian process: supporting details}
-\label{app:gp}
-
-\subsection{Data and features}
+\section{Data and features}
 \label{app:gp-data}
-
+Our data comes from the course PLSC 2219 and was shared by Prof. Kevin DeLuca for the Yale 2026 Election Prediction Competition and non-commercial academic purposes. The raw data includes the following:
+\begin{itemize}
+    \item A list of all 470 races in the 2026 midterm elections with race type, candidate information and special rules
+    \item Economic indicators, such as annual GDP, real disposable income, inflation, unemployment, customer sentiment, average gas price
+    \item Historical house and senate general election results from 2012-2024
+    \item Candidate level information, including party affiliation, FEC money, and terms served by incumbents, for both historical candidates as well as those contesting in the 2026 midterm elections
+    \item State and congressional district level information, including demographics, partisan voting index (PVI), and senate seat distribution (Variables include population, racial and ethnic composition, educational attainment, age distribution, foreign-born population, median household income, land area, and population density). 
+    \item National House election results from 1954 to 2024, including the incumbent party's vote share, changes relative to the previous election, presidential approval and disapproval, and years in power.
+    \item National generic-ballot polling averages from five polling aggregators, along with their overall average, as of October 27, 2026, including polls of past House, Senate and generic-ballot elections (1998-2022) from FiveThirtyEight’s historical poll database
+    \item Historical campaign finance data from 2012-2024 including fundraising, campaign expenditures, and candidate self-funding.
+\end{itemize}
+We also engineered the following features for fitting models:
 \begin{table}[h]
   \label{tab:gp-features}
   \centering
@@ -176,6 +210,99 @@ The resulting output gives us a predicted mean for the Democratic share of the v
   \end{tabular}
 \end{table}
 
+\section{XGBoost}
+We fit a gradient-boosted regression tree ensemble using the \texttt{XGBoost} library to predict the Democratic share of the
+two-party vote in each race. The inputs are five features: the historical
+partisan voting index (PVI), the log ratio of Democratic to Republican campaign receipts, and demographic features for House races: the share of adults aged 25+ who are non-Hispanic white without a bachelor's degree,  the log foreign-born population share, and an indicator for
+Democratic incumbency. We train with the absolute-error objective (\texttt{reg:absoluteerror}), so the model directly minimizes mean absolute error (MAE), which is also the evaluation metric used for early stopping and model selection. 
+
+\subsection{Hyperparameter search}
+We tune three hyperparameters with Optuna: the learning rate $\eta \in [0.1, 0.5]$ (log scale), the maximum tree depth $\in \{2,\dots,6\}$, and the $L_1$ regularization weight $\alpha \in [0.01, 10]$ (log scale). The search runs for 50 trials, with a median pruner that stops unpromising trials early. Each trial is scored by the mean validation MAE from 5-fold grouped cross-validation on the training set.
+Folds are grouped by electoral district, so that all election years of a
+district fall in the same fold and no district appears in both the training
+and validation portions of a split. In each fold we train for up to 500
+boosting rounds, with early stopping after 30 rounds without improvement in
+validation MAE.
+
+\subsection{Final model}
+The selected configuration is $\eta = 0.136$, maximum depth 4, and
+$\alpha = 0.036$. The number of trees (76) is the mean early-stopping iteration
+across the five folds. The final model is refit on the full training set with
+these settings and evaluated once on the held-out 2026 test set, where it
+achieves a test RMSE of 6.70\% and a test MAE of 4.3\%.
+\begin{figure}
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/xgb/abs_error.png}
+  \label{fig:xgb-abs-err}
+\end{figure}
+
+\section{Multi-layer Perceptron}
+\label{app:mlp}
+
+\subsection{Exploratory analysis}
+Before modeling, we checked the training features and response for missing
+values (there were none) and plotted the Democratic two-party vote share
+against four of the predictors: PVI, log foreign-born share, the share of
+non-college white adults, and the log ratio of Democratic to Republican
+receipts. Points were colored by incumbent party. This was used to check
+that the relationships are smooth and largely monotone, which motivated a
+small network with a bounded output.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/mlp/mlp-eda.png}
+  \label{fig:mlp-eda}
+\end{figure}
+
+\subsection{Architecture and training}
+Features are standardized to zero mean and unit variance using statistics
+from the training set only. The network is a multilayer perceptron with a
+single hidden layer of 32 ReLU units and a sigmoid output, which constrains
+predictions to $(0,1)$. Like the XGBoost model, it is trained with an
+absolute-error ($L_1$) loss. We use the Adam optimizer with weight decay
+$10^{-3}$, a batch size of 8, and 500 epochs, with no early stopping.
+
+\subsection{Hyperparameter tuning}
+We tune only the learning rate, over the grid
+$\{10^{-4}, 10^{-3}, 10^{-2}, 5\times10^{-2}\}$, holding the architecture,
+weight decay and batch size fixed. Each setting is trained once, and we
+select the learning rate with the lowest validation MAE after the final epoch.
+This selects $10^{-2}$ (validation MAE 2.29\%, against 2.81--3.14\% for the
+others). Validation MAE fluctuated considerably from epoch to epoch,
+particularly at larger learning rates, so the selection is noisy.
+\begin{table}[h]
+  \label{tab:mlp-lr}
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Learning Rate & Validation MAE & Test MAE & Best Val Epoch\\
+    \midrule
+    0.0001 & 2.9\% & 4.6\% & 426 \\
+    0.001 & 2.8\% & 4.4\% & 37 \\
+    0.01 & 2.3\% & 5.4\% & 321 \\
+    0.05 & 3.1\% & 4.5\% & 314\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\subsection{Ensembling and uncertainty}
+At the selected learning rate we train five networks with different random
+seeds and average their predictions. We estimate the residual standard
+deviation $\hat\sigma$ on the validation set and form prediction intervals
+$\hat y \pm 1.96\,\hat\sigma$, clipped to $[0,1]$. The probability that the
+Democratic candidate wins is $\Phi\big((\hat y - 0.5)/\hat\sigma\big)$. On the 2026 test set, the ensemble reaches an MAE of 4.43\%, and the intervals cover 85.9\% of races.
+
+\textbf{MLP Results}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/mlp/mlp-res.png}
+  \label{fig:mlp-res}
+\end{figure}
+
+The left panel shows the predictions and 95\% prediction intervals for races with the 20 largest and smallest absolute errors. As is evident, most of the largest errors come from under-predicting the democratic share of the two-party vote. The right panel shows mean prediction and 95\% prediction intervals for all 2026 races. 
+
+\section{Gaussian Process}
 \subsection{Exploratory data analysis}
 \label{app:gp-figures}
 
