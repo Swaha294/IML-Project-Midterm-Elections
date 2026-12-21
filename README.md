@@ -14,9 +14,9 @@ The data contains multiple election and polling statistics across races, candida
 
 **Training.** We model the Democratic share of the two-party vote in House race $i$ and election year $t$ as
 
-$$
+```math
 y_{it} = \sigma \Bigl(W_2 \tanh (W_1 X_{it} + b_1) + b_2 \Bigr)
-$$
+```
 
 where each $X_{it}$ represents information about the $i^{th}$ congressional district in year $t$, including $\text{PVI}_{it}$, incumbency status (+1 for a Democratic incumbent, -1 for a Republican incumbent, and 0 for an open seat), and the log ratio of Democratic to Republican FEC receipts. We also include demographic characteristics of each congressional district when modeling House results.
 
